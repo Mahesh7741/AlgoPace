@@ -67,6 +67,10 @@ npm run preview
 
 The static export is served at `http://127.0.0.1:4173`. Run the TypeScript tests with `npm test` and the catalog tests with `npm run test:catalog`. The `dev:next`, `build:next`, and `preview:next` commands remain as aliases for compatibility.
 
+### Java REST API
+
+The separate Spring Boot backend supports Supabase-token validation, user-owned sheets and permissions, and practice progress. Its setup, environment variables, and endpoint list are in [backend/README.md](./backend/README.md). The current Next.js app still reads and writes Supabase directly; GitHub Pages does not host the Java API.
+
 ## Free hosting with GitHub Pages
 
 The GitHub Actions workflow builds the app and deploys it to the free GitHub Pages site for this public repository.
