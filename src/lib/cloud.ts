@@ -30,14 +30,13 @@ function requireClient() {
   return supabase;
 }
 
-export async function signIn(email: string, password: string) {
-  const { data, error } = await requireClient().auth.signInWithPassword({ email, password });
-  if (error) throw error;
-  return data.user;
-}
-
-export async function signUp(email: string, password: string) {
-  const { data, error } = await requireClient().auth.signUp({ email, password });
+export async function signInWithOAuth(provider: "google" | "github") {
+  const { data, error } = await requireClient().auth.signInWithOAuth({
+    provider,
+    options: {
+      redirectTo: `${window.location.origin}${window.location.pathname}`,
+    },
+  });
   if (error) throw error;
   return data;
 }

@@ -19,15 +19,13 @@
         </div>
         <div id="auth-form-wrap">
           <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL PRACTICE SPACE</span>
-          <h1 id="auth-title">Welcome back.</h1>
-          <p id="auth-subtitle" class="auth-subtitle">Sign in to pick up where you left off.</p>
-          <form id="auth-form">
-            <label class="form-field">Email address<input name="email" type="email" autocomplete="email" required></label>
-            <label class="form-field">Password<input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
-            <button id="auth-submit" class="button button-primary auth-submit" type="submit">Sign in</button>
-          </form>
+          <h1>Welcome back.</h1>
+          <p class="auth-subtitle">Sign in to pick up where you left off.</p>
+          <div class="auth-providers">
+            <button class="auth-provider-button" type="button" data-auth-provider="google">Continue with Google</button>
+            <button class="auth-provider-button" type="button" data-auth-provider="github">Continue with GitHub</button>
+          </div>
           <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
-          <button id="auth-mode-toggle" class="auth-toggle" type="button">New here? Create an account</button>
         </div>
         <p class="auth-privacy">Your progress is private to your account.</p>
       </section>

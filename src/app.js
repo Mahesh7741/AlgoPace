@@ -5,9 +5,8 @@ import {
   loadCloudState,
   saveDailyGoal,
   saveProgress,
-  signIn,
+  signInWithOAuth,
   signOut,
-  signUp,
   supabase,
 } from "./lib/cloud.ts";
 import { dueQuestions as findDueQuestions, nextReviewDate } from "./lib/progress.ts";
@@ -28,7 +27,6 @@ const state = {
   view: "overview",
   topic: "",
   toastTimer: null,
-  authMode: "sign-in",
   refreshing: false,
   lastProgressRefresh: 0,
 };
@@ -465,39 +463,23 @@ function attachEvents() {
       button.disabled = false;
     }
   });
-  $("#auth-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const email = String(form.get("email") || "").trim();
-    const password = String(form.get("password") || "");
-    const button = $("#auth-submit");
-    button.disabled = true;
-    setAuthMessage(state.authMode === "sign-up" ? "Creating your account…" : "Signing in…");
-    try {
-      if (state.authMode === "sign-up") {
-        const result = await signUp(email, password);
-        if (!result.session) {
-          setAuthMessage("Account created. Check your email to confirm it, then sign in.", true);
-          return;
-        }
-        await startSession(result.user);
-      } else {
-        const user = await signIn(email, password);
-        await startSession(user);
+  $$("[data-auth-provider]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const provider = button.dataset.authProvider;
+      if (provider !== "google" && provider !== "github") {
+        setAuthMessage("This sign-in provider is not supported.");
+        return;
       }
-    } catch (error) {
-      setAuthMessage(error.message || "Authentication failed. Please try again.");
-    } finally {
-      button.disabled = false;
-    }
-  });
-  $("#auth-mode-toggle").addEventListener("click", () => {
-    state.authMode = state.authMode === "sign-in" ? "sign-up" : "sign-in";
-    $("#auth-title").textContent = state.authMode === "sign-up" ? "Create your account." : "Welcome back.";
-    $("#auth-subtitle").textContent = state.authMode === "sign-up" ? "Your progress will sync across your devices." : "Sign in to pick up where you left off.";
-    $("#auth-submit").textContent = state.authMode === "sign-up" ? "Create account" : "Sign in";
-    $("#auth-mode-toggle").textContent = state.authMode === "sign-up" ? "Already have an account? Sign in" : "New here? Create an account";
-    setAuthMessage("");
+      const buttons = $$("[data-auth-provider]");
+      buttons.forEach((item) => { item.disabled = true; });
+      setAuthMessage(`Connecting to ${provider === "google" ? "Google" : "GitHub"}…`);
+      try {
+        await signInWithOAuth(provider);
+      } catch (error) {
+        setAuthMessage(error.message || "Authentication failed. Please try again.");
+        buttons.forEach((item) => { item.disabled = false; });
+      }
+    });
   });
   $("#sign-out").addEventListener("click", async () => {
     try {

@@ -26,7 +26,7 @@ In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your 
    ```
 
    Supabase Edge Functions provide their project URL, anon key, and service-role key as server-side environment variables.
-5. In Supabase Authentication settings, enable email/password sign-in. Choose whether email confirmation is required for new accounts.
+5. In **Authentication → Sign In / Providers**, configure and enable only Google and GitHub. Create OAuth apps with each provider and set their callback URL to `https://otorcrnzgcqvqxnysmom.supabase.co/auth/v1/callback`; enter each app's client ID and secret in Supabase. The app returns users to its current URL after provider authentication.
 
 Start the app:
 
@@ -46,6 +46,7 @@ The GitHub Actions workflow builds the app and deploys it to the free GitHub Pag
    - `VITE_SUPABASE_ANON_KEY`: your Supabase publishable/anon key. This key is intended for browser use; never add a service-role or secret key.
 3. Push to `main` or run the **Deploy to GitHub Pages** workflow manually.
 4. In Supabase **Authentication → URL Configuration**, set the site URL to `https://Mahesh7741.github.io/AlgoPace/` and add `https://Mahesh7741.github.io/AlgoPace/**` to the allowed redirect URLs.
+5. In **Authentication → Sign In / Providers**, enable Google and GitHub with OAuth client credentials from their provider consoles. Set each provider app's callback URL to `https://otorcrnzgcqvqxnysmom.supabase.co/auth/v1/callback`.
 
 The deployment URL is `https://Mahesh7741.github.io/AlgoPace/`.
 
