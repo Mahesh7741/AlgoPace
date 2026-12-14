@@ -15,7 +15,7 @@ In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your 
 
 ## Configure Supabase
 
-1. In Supabase SQL Editor, run `supabase/migrations/202612140001_initial_schema.sql`.
+1. In Supabase SQL Editor, run every SQL file in `supabase/migrations/` in filename order.
 2. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` using `.env.seed.example` as a reference. This key is only read by the local seed script and must never be committed or exposed to the browser.
 3. Run `npm run seed:questions` to load the default catalog. The script reads `src/data/questions.json` and can be safely rerun.
 4. Deploy the optional LeetCode pairing functions with the Supabase CLI:
