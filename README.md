@@ -28,6 +28,8 @@ In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your 
    Supabase Edge Functions provide their project URL, anon key, and service-role key as server-side environment variables.
 5. In **Authentication → Sign In / Providers**, configure and enable only Google and GitHub. Create OAuth apps with each provider and set their callback URL to `https://otorcrnzgcqvqxnysmom.supabase.co/auth/v1/callback`; enter each app's client ID and secret in Supabase. The app returns users to its current URL after provider authentication.
 
+The profile displays the signed-in user's Google or GitHub avatar in a circular image. If no valid profile image is available, it shows the user's initial instead.
+
 Start the app:
 
 ```powershell

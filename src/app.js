@@ -535,6 +535,34 @@ function showSignIn(message = "") {
   setAuthMessage(message);
 }
 
+function setProfileAvatar(user) {
+  const avatar = $("#profile-avatar");
+  const fallback = user.email?.trim().charAt(0).toUpperCase() || "P";
+  avatar.textContent = fallback;
+
+  const metadata = user.user_metadata || {};
+  const imageUrl = metadata.avatar_url || metadata.picture;
+  if (typeof imageUrl !== "string") return;
+
+  let safeImageUrl;
+  try {
+    const parsedUrl = new URL(imageUrl);
+    if (parsedUrl.protocol !== "https:") return;
+    safeImageUrl = parsedUrl.href;
+  } catch {
+    return;
+  }
+
+  const image = document.createElement("img");
+  image.alt = "";
+  image.referrerPolicy = "no-referrer";
+  image.addEventListener("error", () => {
+    if (avatar.contains(image)) avatar.textContent = fallback;
+  }, { once: true });
+  avatar.replaceChildren(image);
+  image.src = safeImageUrl;
+}
+
 async function startSession(user) {
   setAuthMessage("");
   try {
@@ -548,6 +576,7 @@ async function startSession(user) {
     state.records = cloudState.records;
     state.settings.dailyGoal = cloudState.dailyGoal;
     $("#profile-email").textContent = user.email || "My practice";
+    setProfileAvatar(user);
     $("#auth-gate").classList.add("hidden");
     $(".app-shell").classList.remove("hidden");
     render();
