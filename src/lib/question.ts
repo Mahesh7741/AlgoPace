@@ -1,8 +1,38 @@
 export type Difficulty = "Easy" | "Medium" | "Hard" | "Unrated";
 export type PracticeStatus = "not-started" | "in-progress" | "solved" | "review";
+export type SheetVisibility = "private" | "public";
+export type SheetPermissionLevel = "viewer" | "editor" | "blocked";
+
+export interface Sheet {
+  id: string;
+  owner_id: string | null;
+  name: string;
+  description: string;
+  visibility: SheetVisibility;
+  is_system: boolean;
+  system_key: string | null;
+  archived_at: string | null;
+}
+
+export interface SheetModule {
+  id: string;
+  sheet_id: string;
+  name: string;
+  sort_order: number;
+  archived_at: string | null;
+}
+
+export interface SheetPermission {
+  sheet_id: string;
+  user_id: string;
+  user_email: string;
+  permission: SheetPermissionLevel;
+}
 
 export interface Question {
   id: string;
+  sheet_id?: string;
+  archived_at?: string | null;
   title: string;
   topic: string;
   difficulty: Difficulty;

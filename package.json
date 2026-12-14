@@ -4,22 +4,30 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "node scripts/preview-static.mjs",
+    "dev:next": "next dev",
+    "build:next": "next build",
+    "preview:next": "node scripts/preview-static.mjs",
     "test": "vitest run",
     "test:catalog": "python -m unittest discover -s scripts -p \"test_*.py\"",
     "seed:questions": "tsx scripts/seed_questions.ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1"
+    "@supabase/supabase-js": "^2.49.1",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "dotenv": "^16.4.7",
+    "tsx": "^4.19.3",
     "typescript": "^5.7.3",
     "vite": "^6.1.0",
-    "vitest": "^5.1.2",
-    "tsx": "^4.19.3"
+    "vitest": "^5.1.2"
   }
 }

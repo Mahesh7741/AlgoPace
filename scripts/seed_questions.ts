@@ -31,14 +31,30 @@ const questions = JSON.parse(await readFile(catalogPath, "utf8")) as SeedQuestio
 const client = createClient(supabaseUrl, serviceRoleKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
+const { data: systemSheet, error: systemSheetError } = await client.from("sheets")
+  .select("id")
+  .eq("system_key", "strivers-a2z")
+  .single();
+if (systemSheetError) throw new Error(`Could not find the default question sheet: ${systemSheetError.message}`);
+
 const topicOrder = new Map<string, number>();
 for (const question of questions) {
   if (!topicOrder.has(question.topic)) topicOrder.set(question.topic, topicOrder.size);
 }
 
+const modules = [...topicOrder.entries()].map(([name, sort_order]) => ({
+  sheet_id: systemSheet.id,
+  name,
+  sort_order,
+}));
+const { error: moduleError } = await client.from("sheet_modules")
+  .upsert(modules, { onConflict: "sheet_id,name" });
+if (moduleError) throw new Error(`Could not seed sheet modules: ${moduleError.message}`);
+
 for (let offset = 0; offset < questions.length; offset += 50) {
   const rows = questions.slice(offset, offset + 50).map((question) => ({
     ...question,
+    sheet_id: systemSheet.id,
     topic_order: topicOrder.get(question.topic) || 0,
     sort_order: offset + questions.slice(offset, offset + 50).indexOf(question),
   }));
@@ -46,4 +62,4 @@ for (let offset = 0; offset < questions.length; offset += 50) {
   if (error) throw new Error(`Could not seed questions ${offset + 1}-${offset + rows.length}: ${error.message}`);
 }
 
-console.log(`Seeded ${questions.length} questions in ${topicOrder.size} topics.`);
+console.log(`Seeded ${questions.length} questions in ${topicOrder.size} modules.`);

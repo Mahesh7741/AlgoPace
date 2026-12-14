@@ -41,15 +41,60 @@ Deno.serve(async (request) => {
     .maybeSingle();
   if (pairingError || !pairing) return jsonResponse({ error: "Extension token is invalid or has been rotated." }, 401);
 
-  const [questionResult, mappingResult] = await Promise.all([
-    serviceClient.from("questions").select("id").eq("leetcode_slug", slug),
-    serviceClient.from("user_progress").select("question_id").eq("user_id", pairing.user_id).eq("leetcode_slug", slug),
+  const [sheetsResult, membershipsResult] = await Promise.all([
+    serviceClient.from("sheets")
+      .select("id, owner_id, visibility, is_system")
+      .is("archived_at", null),
+    serviceClient.from("sheet_permissions")
+      .select("sheet_id, permission")
+      .eq("user_id", pairing.user_id),
   ]);
-  if (questionResult.error || mappingResult.error) return jsonResponse({ error: "Could not look up this question." }, 500);
+  if (sheetsResult.error || membershipsResult.error) {
+    return jsonResponse({ error: "Could not look up accessible sheets." }, 500);
+  }
+
+  const memberSheetIds = new Set((membershipsResult.data || [])
+    .filter((membership) => membership.permission !== "blocked")
+    .map((membership) => membership.sheet_id));
+  const blockedSheetIds = new Set((membershipsResult.data || [])
+    .filter((membership) => membership.permission === "blocked")
+    .map((membership) => membership.sheet_id));
+  const accessibleSheetIds = (sheetsResult.data || [])
+    .filter((sheet) => sheet.is_system
+      || sheet.owner_id === pairing.user_id
+      || (!blockedSheetIds.has(sheet.id)
+        && (sheet.visibility === "public" || memberSheetIds.has(sheet.id))))
+    .map((sheet) => sheet.id);
+  if (!accessibleSheetIds.length) return jsonResponse({ error: "No accessible sheets were found." }, 404);
+
+  const [questionResult, mappingCandidates] = await Promise.all([
+    serviceClient.from("questions")
+      .select("id")
+      .eq("leetcode_slug", slug)
+      .is("archived_at", null)
+      .in("sheet_id", accessibleSheetIds),
+    serviceClient.from("user_progress")
+      .select("question_id")
+      .eq("user_id", pairing.user_id)
+      .eq("leetcode_slug", slug),
+  ]);
+  if (questionResult.error || mappingCandidates.error) {
+    return jsonResponse({ error: "Could not look up this question." }, 500);
+  }
+
+  const mappedQuestionIds = (mappingCandidates.data || []).map((mapping) => mapping.question_id);
+  const accessibleMappings = mappedQuestionIds.length
+    ? await serviceClient.from("questions")
+      .select("id")
+      .is("archived_at", null)
+      .in("sheet_id", accessibleSheetIds)
+      .in("id", mappedQuestionIds)
+    : { data: [], error: null };
+  if (accessibleMappings.error) return jsonResponse({ error: "Could not look up this question." }, 500);
 
   const questionIds = [...new Set([
     ...(questionResult.data || []).map((question) => question.id),
-    ...(mappingResult.data || []).map((mapping) => mapping.question_id),
+    ...(accessibleMappings.data || []).map((question) => question.id),
   ])];
   if (!questionIds.length) return jsonResponse({ error: "This LeetCode problem is not mapped to your sheet yet." }, 404);
   const { data: existing, error: progressError } = await serviceClient.from("user_progress")

@@ -28,15 +28,44 @@ In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your 
    Supabase Edge Functions provide their project URL, anon key, and service-role key as server-side environment variables.
 5. In **Authentication → Sign In / Providers**, configure and enable only Google and GitHub. Create OAuth apps with each provider and set their callback URL to `https://otorcrnzgcqvqxnysmom.supabase.co/auth/v1/callback`; enter each app's client ID and secret in Supabase. The app returns users to its current URL after provider authentication.
 
+If Google or GitHub authentication returns to AlgoPace but the practice workspace cannot load, verify that `202612140003_user_sheets.sql` has been run after the earlier migrations. The app needs the `sheets`, `sheet_modules`, and `sheet_permissions` tables created by that migration.
+
 The profile displays the signed-in user's Google or GitHub avatar in a circular image. If no valid profile image is available, it shows the user's initial instead.
 
-Start the app:
+### DSA sheets and sharing
+
+For an existing Supabase project, do not rerun migrations it already has. Apply any unapplied migration in filename order; the user-sheet feature requires `202612140003_user_sheets.sql` before deploying the updated app.
+
+The app starts with the public, admin-managed Striver A2Z sheet. Signed-in users can create private sheets, add and organize modules and questions, and optionally make a sheet public. Public sheets are readable by signed-in users unless the owner blocks a specific account; private sheets are visible only to their owner and explicitly invited accounts. Owners can invite an AlgoPace account by email as a Viewer or Editor, or block its access to a public sheet. Viewers can practice from a sheet; Editors can change its modules and questions. Practice records and notes remain private to each user.
+
+To grant your account the admin role for managing the default sheet, sign in once with Google or GitHub, then run this in Supabase SQL Editor, replacing the example email with the email on your AlgoPace account:
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'admin'
+from auth.users
+where lower(email) = lower('you@example.com')
+on conflict (user_id, role) do nothing;
+```
+
+The migration enforces sheet permissions with row-level security. The app never uses the service-role key. Questions are archived rather than deleted so existing practice history is retained.
+
+### Development and static preview
+
+The website uses the Next.js App Router and reusable React components.
 
 ```powershell
 npm run dev
 ```
 
-Build and check it with `npm run build`. Run focused catalog parser tests with `python -m unittest discover -s scripts -p "test_*.py"`.
+Open `http://localhost:3000`. To build and serve the GitHub Pages-compatible static export locally:
+
+```powershell
+npm run build
+npm run preview
+```
+
+The static export is served at `http://127.0.0.1:4173`. Run the TypeScript tests with `npm test` and the catalog tests with `npm run test:catalog`. The `dev:next`, `build:next`, and `preview:next` commands remain as aliases for compatibility.
 
 ## Free hosting with GitHub Pages
 
