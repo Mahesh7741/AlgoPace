@@ -1,0 +1,60 @@
+# AlgoPace
+
+AlgoPace is a DSA practice tracker with Supabase accounts and synced progress. The question catalog is generated locally from a Striver A2Z folder and includes its topic, difficulty, question, approach, and C++ solution.
+
+## Local setup
+
+Requirements: Node.js 20.19+ or 22.12+, Python 3, and a Supabase project. The Supabase CLI is needed only to deploy the optional extension functions.
+
+```powershell
+npm install
+Copy-Item .env.example .env.local
+```
+
+In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your Supabase project's API settings. These are the browser project URL and publishable/anon key; never put the service-role key in a `VITE_` variable.
+
+## Configure Supabase
+
+1. In Supabase SQL Editor, run `supabase/migrations/202612140001_initial_schema.sql`.
+2. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` using `.env.seed.example` as a reference. This key is only read by the local seed script and must never be committed or exposed to the browser.
+3. Run `npm run seed:questions` to load the default catalog. The script reads `src/data/questions.json` and can be safely rerun.
+4. Deploy the optional LeetCode pairing functions with the Supabase CLI:
+
+   ```powershell
+   supabase functions deploy extension-pair
+   supabase functions deploy extension-sync --no-verify-jwt
+   ```
+
+   Supabase Edge Functions provide their project URL, anon key, and service-role key as server-side environment variables.
+5. In Supabase Authentication settings, enable email/password sign-in. Choose whether email confirmation is required for new accounts.
+
+Start the app:
+
+```powershell
+npm run dev
+```
+
+Build and check it with `npm run build`. Run focused catalog parser tests with `python -m unittest discover -s scripts -p "test_*.py"`.
+
+## Local question sheet
+
+The generated `src/data/questions.json` is intentionally excluded from this public repository because the supplied question folder has no redistribution license. To use the app with a local copy you have permission to use, generate and seed the catalog:
+
+```powershell
+python scripts/build_catalog.py "C:\path\to\Strivers-A2Z-DSA-Sheet-main"
+python scripts/resolve_leetcode_links.py
+npm run seed:questions
+```
+
+This creates an ignored local catalog from the 369 C++ files across 16 topics. The link resolver checks candidate slugs against LeetCode's public question metadata. Questions without a verified direct match use a LeetCode search link instead. Do not remove the ignore rule or publish the generated catalog unless you have permission to redistribute its contents.
+
+## LeetCode extension
+
+The optional Chrome/Edge extension watches only `leetcode.com/problems/*`. It reports a result only after you press **Submit** and the page displays **Accepted**. A matching verified or user-linked problem is then marked solved in your AlgoPace account. For questions that only have a LeetCode search link, open the exact problem once from the question dialog and save its LeetCode URL; accepted submissions for that mapped problem will sync automatically. Unmapped problems do not change progress.
+
+1. Open AlgoPace, sign in, and choose **LeetCode** → **Generate pairing token**.
+2. In Chrome/Edge, open `chrome://extensions` or `edge://extensions`, enable Developer mode, and choose **Load unpacked**. Select this project's `extension` folder.
+3. Open the extension's Options page and paste in your Supabase project URL, publishable/anon key, and pairing token.
+4. The pairing token is stored in this browser's extension storage. Generate a new one in AlgoPace to revoke and replace the old token.
+
+The extension does not request or store your LeetCode password. Its token can update solved status for your AlgoPace account; protect it like a password.

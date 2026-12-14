@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #1d2822;
+  background: #f7f8f5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+.settings-card { width: min(520px, calc(100% - 32px)); margin: 48px auto; padding: 28px; border: 1px solid #e6ebe4; border-radius: 12px; background: #fff; box-shadow: 0 12px 35px rgba(37, 56, 44, .07); }
+.brand { color: #275b40; font-weight: 700; text-decoration: none; }
+.brand span { padding: 0 5px; color: #a7b49b; }
+h1 { margin: 27px 0 8px; font-size: 22px; }
+p { color: #77847a; font-size: 13px; line-height: 1.65; }
+code { color: #536a56; }
+form { display: grid; gap: 14px; margin-top: 21px; }
+label { display: grid; gap: 6px; color: #57645a; font-size: 12px; font-weight: 600; }
+input, textarea { width: 100%; padding: 10px; border: 1px solid #dfe7dd; border-radius: 6px; color: #34443a; font: 12px Consolas, monospace; }
+textarea { resize: vertical; }
+button { padding: 10px 14px; border: 0; border-radius: 6px; background: #2e694e; color: #fff; cursor: pointer; font-size: 12px; font-weight: 700; }
+#status { min-height: 16px; }
+.privacy { margin-top: 22px; padding-top: 14px; border-top: 1px solid #edf0eb; font-size: 11px; }
+.popup { width: 300px; min-width: 300px; }
+.popup .settings-card { margin: 0; padding: 19px; border: 0; border-radius: 0; box-shadow: none; }
+.popup p { font-size: 12px; }
+.popup button { width: 100%; }

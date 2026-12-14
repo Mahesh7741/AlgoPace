@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!.env.seed.example
+supabase/.temp/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+src/data/questions.json
+.github/modernize/

@@ -1,0 +1,25 @@
+{
+  "name": "algopace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:catalog": "python -m unittest discover -s scripts -p \"test_*.py\"",
+    "seed:questions": "tsx scripts/seed_questions.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "dotenv": "^16.4.7",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^5.1.2",
+    "tsx": "^4.19.3"
+  }
+}

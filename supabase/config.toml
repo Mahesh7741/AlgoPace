@@ -1,0 +1,5 @@
+[functions.extension-pair]
+verify_jwt = true
+
+[functions.extension-sync]
+verify_jwt = false
