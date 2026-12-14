@@ -36,6 +36,19 @@ npm run dev
 
 Build and check it with `npm run build`. Run focused catalog parser tests with `python -m unittest discover -s scripts -p "test_*.py"`.
 
+## Free hosting with GitHub Pages
+
+The GitHub Actions workflow builds the app and deploys it to the free GitHub Pages site for this public repository.
+
+1. In repository **Settings → Pages**, set the source to **GitHub Actions**.
+2. In **Settings → Secrets and variables → Actions → Variables**, add:
+   - `VITE_SUPABASE_URL`: your Supabase project URL.
+   - `VITE_SUPABASE_ANON_KEY`: your Supabase publishable/anon key. This key is intended for browser use; never add a service-role or secret key.
+3. Push to `main` or run the **Deploy to GitHub Pages** workflow manually.
+4. In Supabase **Authentication → URL Configuration**, set the site URL to `https://Mahesh7741.github.io/AlgoPace/` and add `https://Mahesh7741.github.io/AlgoPace/**` to the allowed redirect URLs.
+
+The deployment URL is `https://Mahesh7741.github.io/AlgoPace/`.
+
 ## Local question sheet
 
 The generated `src/data/questions.json` is intentionally excluded from this public repository because the supplied question folder has no redistribution license. To use the app with a local copy you have permission to use, generate and seed the catalog:
